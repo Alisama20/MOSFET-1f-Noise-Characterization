@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "flickernoise: low-frequency noise of electronic devices"
+authors:
+  - family-names: "Amari Rabah"
+    given-names: "A. S."
+    orcid: "https://orcid.org/0009-0008-2629-7371"
+version: 0.1.0
+date-released: 2026-12-24
+url: "https://github.com/Alisama20/flickernoise"
+repository-code: "https://github.com/Alisama20/flickernoise"
+license: MIT
