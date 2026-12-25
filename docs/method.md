@@ -56,7 +56,9 @@ with $N$ carriers in the channel. `explain` fits the three models and takes the 
 
 In a short transistor, or with a high drain voltage, the channel is not uniform, and an electron in a trap stops more current in some places than in others. `opentcad` finds this change $\delta I(x)$ for all the places with one more linear solve. For a device of width $W$
 
-$$S_I = \frac{kT N_t\lambda W}{f}\int \delta I(x)^2\,dx$$
+```math
+S_I = \frac{kT N_t\lambda W}{f}\int \delta I(x)^2\,dx
+```
 
 In a long and uniform channel $\delta I = q g_m/(WLC_{ox})$ at all the places, and this is the formula above. If a full trap also slows the other electrons down, $\delta I$ has a second part that is proportional to $\alpha$, and $S_I$ is a parabola in $\alpha$. `explain_device` calculates it at three values, so the fit does not solve the device again. `scattering` is this $\alpha$, in V s/C. The noise of the mobility is the sum of $\alpha_H/N$ in each small piece of the device.
 
