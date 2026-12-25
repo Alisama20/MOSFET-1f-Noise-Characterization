@@ -18,12 +18,14 @@ The current of every transistor trembles, and it trembles more when you look for
 - **It chooses the model**: 1/f, white noise and up to three single traps.
 - **It finds the hum of the mains** and removes it.
 - **From spectra to physics**: traps in the oxide or changes of the mobility, with the density of traps or the parameter of Hooge.
+- **Short transistors too.** With [opentcad](https://github.com/Alisama20/opentcad) it simulates your device, where the usual formula fails.
 - **Checked** with published spectra and with simulated oxides. See the [table](#accuracy).
 
 ## Installation
 
 ```bash
 pip install flickernoise
+pip install "flickernoise[opentcad]"  # to simulate the device too
 ```
 
 ## Quick start
@@ -100,6 +102,28 @@ You can also go the other way. [`oxide_traps.py`](benchmarks/oxide_traps.py) fil
 
 `telegraph_signal` and `noise_signal` make these signals, to try an experiment before doing it.
 
+## Any transistor, with a simulation
+
+The usual formula is for a long transistor with a low voltage at the drain. In a short one an electron stops more current in some places than in others. `explain_device` takes the device simulated by [opentcad](https://github.com/Alisama20/opentcad) at each voltage, and finds the traps that give your noise:
+
+```python
+import opentcad as tcad
+
+device = tcad.mosfet(length=180, oxide=3.5, work_function=4.3, spacer=20)
+states = [tcad.solve(device, gate=volts, drain=1.0) for volts in gate]
+
+model = fn.explain_device(states, noise, error, width=200)  # um
+model.density  # in 1/(cm³ eV)
+```
+
+To see the difference, [`short_transistor.py`](examples/short_transistor.py) fills the oxide of a transistor of 180 nm with 1769 random traps, adds their signals in time, and looks for them only with the noise:
+
+<img width="860" alt="How much current one electron stops at each place of the channel, the noise at two gate voltages, and the traps found: up to 1.7 times too many with the usual formula, and from 0.88 to 0.96 with opentcad" src="docs/images/short_transistor.png">
+
+In this one the formula finds up to 1.7 times the traps that there are. On average in twelve oxides it finds from 2.1 times (gate at 0.2 V) to 1.2 times (1.2 V), and `opentcad` from 1.07 to 1.03 times. Two transistors of the same oxide differ by 8 to 14 %, because each one has different traps.
+
+You can also go the other way: `tcad.noise(state, "drain", traps=1e17).flicker` is the noise at 1 Hz of a device that you have not made yet.
+
 ## When a measurement says no
 
 This project began with twenty spectra of a silicon transistor. A straight line through them looked good, and gave 2.9 × 10¹⁸ traps/(cm³ eV). The package says that it was not right:
@@ -118,11 +142,13 @@ Run it with [`measured_transistor.py`](examples/measured_transistor.py). The fil
 |---|---|---|
 | Exponents of eleven spectra of a MoS₂ transistor | 0.03 apart on average | published values [1] |
 | Density of traps of three simulated oxides | 0 to 7 % | the traps that were put |
+| Traps of twelve simulated oxides of 180 nm, with `opentcad` | 3 to 7 % on average, scatter of 8 to 14 % | the traps that were put |
+| `explain_device` in a long transistor | 0.3 % | the usual formula |
 | Level of a known 1/f noise, from 1 to 40 averages | -5 to 3 % (a line: -47 to -6 %) | exact |
 | Known values inside the errors | 62 to 71 % of 400 measurements | 68 % |
 | Spectrum of one trap | 2 % | exact [5] |
 
-At 9 V the exponent of the paper is 1.29, and its own spectrum gives 1.21. The others are at 0.04 or less.
+At 9 V the exponent of the paper is 1.29, and its own spectrum gives 1.21. The others are at 0.04 or less. The oxides of 180 nm are made with the same simulator that looks for the traps: they check the method, not the model of a real transistor.
 
 The scripts are in [`benchmarks/`](benchmarks), and [`docs/method.md`](docs/method.md) explains the equations and what the package does not do.
 

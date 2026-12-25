@@ -52,9 +52,19 @@ $$\frac{S_I}{I^2} = \frac{\alpha_H}{N f} = \frac{\alpha_H q\mu V_D}{L^2 I f}$$
 
 with $N$ carriers in the channel. `explain` fits the three models and takes the one with the lowest criterion.
 
+## Any device
+
+In a short transistor, or with a high drain voltage, the channel is not uniform, and an electron in a trap stops more current in some places than in others. `opentcad` finds this change $\delta I(x)$ for all the places with one more linear solve. For a device of width $W$
+
+$$S_I = \frac{kT N_t\lambda W}{f}\int \delta I(x)^2\,dx$$
+
+In a long and uniform channel $\delta I = q g_m/(WLC_{ox})$ at all the places, and this is the formula above. If a full trap also slows the other electrons down, $\delta I$ has a second part that is proportional to $\alpha$, and $S_I$ is a parabola in $\alpha$. `explain_device` calculates it at three values, so the fit does not solve the device again. `scattering` is this $\alpha$, in V s/C. The noise of the mobility is the sum of $\alpha_H/N$ in each small piece of the device.
+
 ## Limits
 
-- The formulas of the transistor are for a uniform channel: a long transistor with a low drain voltage.
+- The formulas of `Transistor` are for a uniform channel: a long transistor with a low drain voltage. For others use `explain_device`.
+- `explain_device` needs the shape and the doping of the device. If the simulated current is far from the measured one, the density is not right either.
+- A small transistor has few traps, and another one with the same oxide has a different noise. The errors do not include it.
 - The noise at 1 Hz is used for the density. If the exponent is far from 1 the traps are not uniform in depth, and the density is only the one at the depth that corresponds to 1 Hz.
 - The noise of the contacts is not separated from the one of the channel. Compare transistors of several lengths to find it.
 - `fit` needs a spectrum that does not change during the measurement. A drift looks like a noise with an exponent near 2.
