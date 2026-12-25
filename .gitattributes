@@ -1,6 +1,5 @@
-* text=auto
-*.py linguist-detectable=true
-*.ipynb linguist-vendored=true
-*.pdf binary
+* text=auto eol=lf
 *.png binary
-README.md linguist-documentation
+*.pdf binary
+*.ipynb linguist-documentation
+examples/mosfet/TRAC* -text linguist-generated
